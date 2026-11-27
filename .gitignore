@@ -1,0 +1,8 @@
+# Estudio personal — no forma parte del portafolio
+docs/tarjetas.csv
+docs/bitacora/
+
+# Sistema
+.DS_Store
+Thumbs.db
+*.log
