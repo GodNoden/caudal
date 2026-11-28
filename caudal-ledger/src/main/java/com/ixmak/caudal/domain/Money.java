@@ -7,15 +7,35 @@ import java.util.Objects;
 
 public class Money {
     private final BigDecimal amount;
-    private final String currency;
+    private final Currency currency;
 
     public Money(BigDecimal amount, Currency currency) {
         this.amount = amount.setScale(2, RoundingMode.HALF_EVEN);
-        this.currency = currency.getCurrencyCode();
+        this.currency = currency;
     }
 
-    public BigDecimal getAmount() {
-        return amount;
+    public Money plus(Money money) {
+        Objects.requireNonNull(money, "Money cannot be null");
+        if (!money.currency.equals(this.currency)) {
+            throw new IllegalArgumentException(
+                    "Cannot add amounts with different currencies: " + this.currency + " vs " + money.currency);
+        }
+
+        return new Money(this.amount.add(money.amount), this.currency);
+    }
+
+    public Money minus(Money money) {
+        Objects.requireNonNull(money, "Money cannot be null");
+        if (!money.currency.equals(this.currency)) {
+            throw new IllegalArgumentException(
+                    "Cannot subtract amounts with different currencies: " + this.currency + " vs " + money.currency);
+        }
+
+        return new Money(this.amount.subtract(money.amount), this.currency);
+    }
+
+    public Money multiply(BigDecimal factor) {
+        return new Money(this.amount.multiply(factor), this.currency);
     }
 
     @Override
