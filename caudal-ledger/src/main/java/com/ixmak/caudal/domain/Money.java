@@ -38,6 +38,10 @@ public class Money {
         return new Money(this.amount.multiply(factor), this.currency);
     }
 
+    public BigDecimal getAmount() {
+        return amount;
+    }
+
     @Override
     public int hashCode() {
         return Objects.hash(amount, currency);

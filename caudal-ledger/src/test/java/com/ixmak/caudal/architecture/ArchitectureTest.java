@@ -14,6 +14,6 @@ class ArchitectureTest {
         noClasses()
             .that().resideInAPackage("..domain..")
             .should().dependOnClassesThat()
-            .resideInAnyPackage("org.springframework..", "jakarta.persistence..")
+            .resideInAnyPackage("org.springframework..", "jakarta.persistence..", "org.hibernate..")
             .allowEmptyShould(true);
 }
