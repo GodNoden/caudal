@@ -42,6 +42,13 @@ public class Money {
         return amount;
     }
 
+    public boolean isNegative() {
+        if (this.getAmount().compareTo(new BigDecimal("0.00")) < 0) {
+            return true;
+        }
+        return false;
+    }
+
     @Override
     public int hashCode() {
         return Objects.hash(amount, currency);

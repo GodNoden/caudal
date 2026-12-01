@@ -40,7 +40,7 @@ public class AccountTest {
             account.freeze();
         });
 
-        assertEquals(exception.getMessage(), "Cannot change from CLOSED to FROZEN");
+        assertEquals("Cannot change from CLOSED to FROZEN", exception.getMessage());
     }
 
     @Test
@@ -49,7 +49,7 @@ public class AccountTest {
                 new Money(new BigDecimal("100.00"), Currency.getInstance("USD")),
                 AccountStatus.FROZEN);
         account.close();
-        //assertTrue(account.getMoney().getAmount().equals(new BigDecimal("0.00")));
+        // assertTrue(account.getMoney().getAmount().equals(new BigDecimal("0.00")));
         assertEquals(account.getStatus(), AccountStatus.CLOSED);
     }
 
@@ -61,7 +61,7 @@ public class AccountTest {
 
         account.withdraw((new Money(new BigDecimal("10.00"), Currency.getInstance("USD"))));
 
-        assertTrue(account.getMoney().getAmount().equals(new BigDecimal("90.00")));
+        assertTrue(account.getBalance().getAmount().equals(new BigDecimal("90.00")));
     }
 
     @Test
@@ -72,7 +72,7 @@ public class AccountTest {
 
         account.deposit((new Money(new BigDecimal("10.00"), Currency.getInstance("USD"))));
 
-        assertTrue(account.getMoney().getAmount().equals(new BigDecimal("110.00")));
+        assertTrue(account.getBalance().getAmount().equals(new BigDecimal("110.00")));
     }
 
     @Test
@@ -85,7 +85,7 @@ public class AccountTest {
             account.withdraw((new Money(new BigDecimal("10.00"), Currency.getInstance("USD"))));
         });
 
-        assertEquals(exception.getMessage(), "Cannot withdraw from a CLOSED account.");
+        assertEquals("Cannot withdraw from a CLOSED account.", exception.getMessage());
     }
 
     @Test
@@ -98,7 +98,7 @@ public class AccountTest {
             account.withdraw((new Money(new BigDecimal("10.00"), Currency.getInstance("USD"))));
         });
 
-        assertEquals(exception.getMessage(), "Cannot withdraw from a FROZEN account.");
+        assertEquals("Cannot withdraw from a FROZEN account.", exception.getMessage());
     }
 
     @Test
@@ -106,8 +106,11 @@ public class AccountTest {
         Account account = new Account(UUID.randomUUID(), "John",
                 new Money(new BigDecimal("100.00"), Currency.getInstance("USD")),
                 AccountStatus.FROZEN);
-        account.deposit(new Money(new BigDecimal("10.00"), Currency.getInstance("USD")));
-        assertEquals(account.getStatus(), AccountStatus.ACTIVE);
+        Exception exception = assertThrows(IllegalStateException.class, () -> {
+            account.deposit((new Money(new BigDecimal("10.00"), Currency.getInstance("USD"))));
+        });
+
+        assertEquals("Cannot deposit into a CLOSED account.", exception.getMessage());
     }
 
     @Test
@@ -120,7 +123,7 @@ public class AccountTest {
             account.deposit(new Money(new BigDecimal("10.00"), Currency.getInstance("USD")));
         });
 
-        assertEquals(exception.getMessage(), "Cannot deposit into a CLOSED account.");
+        assertEquals("Cannot deposit into a CLOSED account.", exception.getMessage());
     }
 
     @Test
@@ -133,7 +136,7 @@ public class AccountTest {
             account.withdraw((new Money(new BigDecimal("15.00"), Currency.getInstance("USD"))));
         });
 
-        assertEquals(exception.getMessage(), "Invalid amount, unavailable balance.");
+        assertEquals("Invalid amount.", exception.getMessage());
     }
 
     @Test
@@ -146,7 +149,7 @@ public class AccountTest {
             account.deposit(((new Money(new BigDecimal("15.00"), Currency.getInstance("MXN")))));
         });
 
-        assertEquals(exception.getMessage(), "Cannot add amounts with different currencies: USD vs MXN");
+        assertEquals("Cannot add amounts with different currencies: USD vs MXN", exception.getMessage());
 
     }
 
@@ -160,7 +163,7 @@ public class AccountTest {
             account.withdraw((((new Money(new BigDecimal("15.00"), Currency.getInstance("MXN"))))));
         });
 
-        assertEquals(exception.getMessage(), "Cannot subtract amounts with different currencies: USD vs MXN");
+        assertEquals("Cannot subtract amounts with different currencies: USD vs MXN", exception.getMessage());
 
     }
 
@@ -175,4 +178,63 @@ public class AccountTest {
                 AccountStatus.ACTIVE);
         assertEquals(account1, account2);
     }
+
+    @Test
+    void testDepositWithNegativeAmount() {
+        Account account = new Account(UUID.randomUUID(), "John",
+                new Money(new BigDecimal("100.00"), Currency.getInstance("USD")),
+                AccountStatus.ACTIVE);
+
+        Exception exception = assertThrows(IllegalArgumentException.class, () -> {
+            account.deposit(((new Money(new BigDecimal("-10.00"), Currency.getInstance("USD")))));
+        });
+
+        assertEquals("Invalid amount.", exception.getMessage());
+    }
+
+    @Test
+    void testWithdrawWithNegativeAmount() {
+        Account account = new Account(UUID.randomUUID(), "John",
+                new Money(new BigDecimal("100.00"), Currency.getInstance("USD")),
+                AccountStatus.ACTIVE);
+
+        Exception exception = assertThrows(IllegalArgumentException.class, () -> {
+            account.withdraw((new Money(new BigDecimal("-10.00"), Currency.getInstance("USD"))));
+        });
+
+        assertEquals("Invalid amount.", exception.getMessage());
+    }
+
+    @Test
+    void depositToDormanAccount() {
+        Account account = new Account(UUID.randomUUID(), "John",
+                new Money(new BigDecimal("100.00"), Currency.getInstance("USD")),
+                AccountStatus.DORMANT);
+
+        account.deposit((new Money(new BigDecimal("10.00"), Currency.getInstance("USD"))));
+
+        assertEquals(account.getStatus(), AccountStatus.ACTIVE);
+    }
+
+    @Test
+    void withdrawFromDormantAccount() {
+        Account account = new Account(UUID.randomUUID(), "John",
+                new Money(new BigDecimal("100.00"), Currency.getInstance("USD")),
+                AccountStatus.DORMANT);
+
+        account.withdraw((new Money(new BigDecimal("10.00"), Currency.getInstance("USD"))));
+
+        assertEquals(account.getStatus(), AccountStatus.ACTIVE);
+    }
+
+    @Test
+    void fromFrozenToActive() {
+        Account account = new Account(UUID.randomUUID(), "John",
+                new Money(new BigDecimal("100.00"), Currency.getInstance("USD")),
+                AccountStatus.FROZEN);
+        account.unfreeze();
+        assertEquals(account.getStatus(), AccountStatus.ACTIVE);
+
+    }
+
 }

@@ -28,7 +28,8 @@ public class Account {
 
     public void close() {
         // if(this.status == AccountStatus.FROZEN) {
-        //     //TRANSFER TO BANK GOVERMENT ACCT, this is how I did in a Credit Union, TODO transfer METHOD
+        // //TRANSFER TO BANK GOVERMENT ACCT, this is how I did in a Credit Union, TODO
+        // transfer METHOD
         // }
         status = AccountStatus.CLOSED;
     }
@@ -37,8 +38,14 @@ public class Account {
         if (status == AccountStatus.CLOSED) {
             throw new IllegalStateException("Cannot deposit into a CLOSED account.");
         }
-        if (status == AccountStatus.FROZEN) {
+        if (status == AccountStatus.DORMANT) {
             status = AccountStatus.ACTIVE;
+        }
+        if (status == AccountStatus.FROZEN) {
+            throw new IllegalStateException("Cannot deposit into a CLOSED account.");
+        }
+        if (balance.isNegative() || this.balance.plus(balance).isNegative()) {
+            throw new IllegalArgumentException("Invalid amount.");
         }
         this.balance = this.balance.plus(balance);
     }
@@ -50,14 +57,20 @@ public class Account {
         if (status == AccountStatus.FROZEN) {
             throw new IllegalStateException("Cannot withdraw from a FROZEN account.");
         }
-        Money newBalance = this.balance.minus(balance); 
-        if (newBalance.getAmount().compareTo(new BigDecimal("0.00")) < 0) {
-            throw new IllegalArgumentException("Invalid amount, unavailable balance.");
+        if (status == AccountStatus.DORMANT) {
+            status = AccountStatus.ACTIVE;
         }
-        this.balance = newBalance;
+        if (balance.isNegative() || this.balance.minus(balance).isNegative()) {
+            throw new IllegalArgumentException("Invalid amount.");
+        }
+        this.balance = this.balance.minus(balance);
     }
 
-    public Money getMoney() {
+    public void unfreeze() {
+        this.status = AccountStatus.ACTIVE;
+    }
+
+    public Money getBalance() {
         return balance;
     }
 
