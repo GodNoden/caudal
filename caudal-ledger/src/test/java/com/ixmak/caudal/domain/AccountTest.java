@@ -110,7 +110,7 @@ public class AccountTest {
             account.deposit((new Money(new BigDecimal("10.00"), Currency.getInstance("USD"))));
         });
 
-        assertEquals("Cannot deposit into a CLOSED account.", exception.getMessage());
+        assertEquals("Cannot deposit into a FROZEN account.", exception.getMessage());
     }
 
     @Test
@@ -228,7 +228,7 @@ public class AccountTest {
     }
 
     @Test
-    void fromFrozenToActive() {
+    void unfreezeFrozen() {
         Account account = new Account(UUID.randomUUID(), "John",
                 new Money(new BigDecimal("100.00"), Currency.getInstance("USD")),
                 AccountStatus.FROZEN);
@@ -237,4 +237,31 @@ public class AccountTest {
 
     }
 
+    @Test
+    void unfreezeActive() {
+        Account account = new Account(UUID.randomUUID(), "John",
+                new Money(new BigDecimal("100.00"), Currency.getInstance("USD")),
+                AccountStatus.ACTIVE);
+
+        Exception exception = assertThrows(IllegalStateException.class, () -> {
+            account.unfreeze();
+        });
+
+        assertEquals(account.getStatus(), AccountStatus.ACTIVE);
+        assertEquals("Account is already ACTIVE.", exception.getMessage());
+    }
+
+    @Test
+    void unfreezeClosed() {
+        Account account = new Account(UUID.randomUUID(), "John",
+                new Money(new BigDecimal("100.00"), Currency.getInstance("USD")),
+                AccountStatus.CLOSED);
+
+        Exception exception = assertThrows(IllegalStateException.class, () -> {
+            account.unfreeze();
+        });
+
+        assertEquals(account.getStatus(), AccountStatus.CLOSED);
+        assertEquals("Cannot unfreeze a CLOSED account.", exception.getMessage());
+    }
 }

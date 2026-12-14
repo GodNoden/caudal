@@ -42,9 +42,9 @@ public class Account {
             status = AccountStatus.ACTIVE;
         }
         if (status == AccountStatus.FROZEN) {
-            throw new IllegalStateException("Cannot deposit into a CLOSED account.");
+            throw new IllegalStateException("Cannot deposit into a FROZEN account.");
         }
-        if (balance.isNegative() || this.balance.plus(balance).isNegative()) {
+        if (balance.isNegative()) {
             throw new IllegalArgumentException("Invalid amount.");
         }
         this.balance = this.balance.plus(balance);
@@ -67,6 +67,11 @@ public class Account {
     }
 
     public void unfreeze() {
+        if (this.status == AccountStatus.CLOSED) {
+            throw new IllegalStateException("Cannot unfreeze a CLOSED account.");
+        } else if (this.status == AccountStatus.ACTIVE) {
+            throw new IllegalStateException("Account is already ACTIVE.");
+        }
         this.status = AccountStatus.ACTIVE;
     }
 
