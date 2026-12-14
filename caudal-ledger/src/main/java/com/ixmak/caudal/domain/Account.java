@@ -1,6 +1,5 @@
 package com.ixmak.caudal.domain;
 
-import java.math.BigDecimal;
 import java.util.Objects;
 import java.util.UUID;
 

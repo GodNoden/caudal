@@ -10,10 +10,9 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 class ArchitectureTest {
 
     @ArchTest
-    static final ArchRule domain_does_not_know_the_framework =
-        noClasses()
+    static final ArchRule domain_does_not_know_the_framework = noClasses()
             .that().resideInAPackage("..domain..")
             .should().dependOnClassesThat()
-            .resideInAnyPackage("org.springframework..", "jakarta.persistence..", "org.hibernate..")
+            .resideOutsideOfPackages("java..", "com.ixmak.caudal..")
             .allowEmptyShould(true);
 }
