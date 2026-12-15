@@ -27,7 +27,7 @@ public class LedgerEntry {
         this.occurredAt = occurredAt;
     }
 
-    public UUID getAccountId() {
+    public Account getAccountId() {
         return accountId;
     }
 

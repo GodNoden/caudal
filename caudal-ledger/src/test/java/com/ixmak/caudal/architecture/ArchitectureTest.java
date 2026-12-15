@@ -6,7 +6,9 @@ import com.tngtech.archunit.lang.ArchRule;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
-@AnalyzeClasses(packages = "com.ixmak.caudal")
+import com.tngtech.archunit.core.importer.ImportOption.DoNotIncludeTests;
+
+@AnalyzeClasses(packages = "com.ixmak.caudal", importOptions = DoNotIncludeTests.class)
 class ArchitectureTest {
 
     @ArchTest

@@ -2,6 +2,7 @@ package com.ixmak.caudal.domain;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -12,6 +13,7 @@ public class Transfer {
     private final Account origin;
     private final Account destiny;
     private final Money money;
+    private static List<LedgerEntry> entries;
 
     private Transfer(UUID id, Account origin, Account destiny, Money money) {
         this.id = id;
@@ -31,11 +33,17 @@ public class Transfer {
         } else if (money.isNegative()) {
             throw new IllegalArgumentException("Money ammount is an invalid quantity");
         }
+        
         UUID id = UUID.randomUUID();
         LocalDateTime occurredAt = LocalDateTime.now();
+
         LedgerEntry ledgerOrigin = new LedgerEntry(origin, Direction.DEBIT, money, id, occurredAt);
         LedgerEntry ledgerDestiny = new LedgerEntry(destiny, Direction.CREDIT, money, id, occurredAt);
+        entries.add(ledgerOrigin);
+        entries.add(ledgerDestiny);
+
         Money zeroSum = ledgerOrigin.getMoney().minus(ledgerDestiny.getMoney());
+
         if (zeroSum.getAmount().compareTo(BigDecimal.ZERO) != 0) {
             throw new IllegalStateException ("Amounts doesn't match");
         }
